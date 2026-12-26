@@ -10,3 +10,13 @@ self.addEventListener('fetch',e=>{
     return res;
   }).catch(()=>caches.match(r).then(m=>m||Response.error())));
 });
+
+// Push notifikasi
+self.addEventListener('push',e=>{
+  let d={};try{d=e.data.json().data||{}}catch(x){}
+  e.waitUntil(self.registration.showNotification(d.title||'RKP Desa',{body:d.body||'Ada pembaruan data',icon:'icon-192.png'}));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window'}).then(w=>w.length?w[0].focus():self.clients.openWindow('./')));
+});
